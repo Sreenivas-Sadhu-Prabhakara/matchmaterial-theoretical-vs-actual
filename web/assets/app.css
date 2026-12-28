@@ -1,0 +1,108 @@
+/* MatchMaterial: the few components the shared kit does not carry. Built from
+   the kit's tokens so light and dark both work. */
+
+.tabs { margin: 18px 0; flex-wrap: wrap; }
+.panel { margin-bottom: 22px; }
+.panel h3.sub { margin: 26px 0 8px; font-size: .98rem; }
+.panel h2.gap { margin-top: 34px; }
+.panel p.hint, .hint { font-size: .85rem; color: var(--ink-3); max-width: 72ch; margin: 0 0 12px; }
+.hint code { font-family: var(--mono); font-size: .8rem; color: var(--ink-2); }
+
+.flash { font-size: .88rem; border-radius: 8px; padding: 10px 14px; margin: 0 0 16px;
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-2); }
+.flash[data-level="bad"] { border-left: 3px solid var(--bad); color: var(--bad); }
+.flash[data-level="ok"] { border-left: 3px solid var(--ok); color: var(--ink); }
+
+.empty { font-size: .9rem; color: var(--ink-3); }
+.btn:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+.btnrow { align-items: center; flex-wrap: wrap; }
+
+.row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+@media (max-width: 640px) { .row3 { grid-template-columns: 1fr; } }
+.label-sp { display: block; font-size: .85rem; margin-bottom: 6px; }
+
+label.check { display: inline-flex; align-items: center; gap: 7px; font-size: .88rem; color: var(--ink-2); cursor: pointer; }
+label.check input { width: 18px; height: 18px; accent-color: var(--tool); }
+
+/* counts strip */
+.counts { display: flex; gap: 10px; flex-wrap: wrap; margin: 0 0 16px; }
+.counts .c { flex: 1 1 110px; border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--surface-2); padding: 10px 12px; }
+.counts .c .n { font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.counts .c .l { font-size: .72rem; color: var(--ink-2); text-transform: uppercase; letter-spacing: .04em; }
+.counts .c.red { border-left: 3px solid var(--bad); }
+.counts .c.red .n { color: var(--bad); }
+.counts .c.amber { border-left: 3px solid var(--warn); }
+.counts .c.amber .n { color: var(--warn); }
+.counts .c.green { border-left: 3px solid var(--ok); }
+.counts .c.green .n { color: var(--ok); }
+.counts .c.grey { border-left: 3px solid var(--line-2); }
+
+/* verdict chip */
+.chip { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono);
+  font-size: .74rem; padding: 3px 8px; border-radius: 6px; white-space: nowrap;
+  border: 1px solid var(--line-2); background: var(--surface); color: var(--ink-2); }
+.chip::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--ink-3); }
+.chip.red { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 40%, var(--line)); }
+.chip.red::before { background: var(--bad); }
+.chip.amber { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 40%, var(--line)); }
+.chip.amber::before { background: var(--warn); }
+.chip.green { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, var(--line)); }
+.chip.green::before { background: var(--ok); }
+
+.cycle-warn { font-size: .86rem; border-radius: 8px; padding: 10px 14px; margin: 10px 0;
+  border: 1px solid var(--line); border-left: 3px solid var(--bad); background: var(--surface); color: var(--ink); }
+.cycle-warn ul { margin: 6px 0 0; padding-left: 18px; }
+
+/* tables */
+.tablewrap { overflow-x: auto; margin: 0 0 8px; }
+table.rows td { vertical-align: top; }
+table.rows td .sub2 { display: block; font-size: .78rem; color: var(--ink-3); margin-top: 3px; }
+table.rows td .sub2.warnline { color: var(--ink-2); border-left: 2px solid var(--warn); padding-left: 6px; }
+table.rows tr.flag td { background: color-mix(in srgb, var(--bad) 6%, var(--surface)); }
+table.rows tr.gone td { color: var(--ink-3); }
+table.rows tr.gone td:nth-child(6) { text-decoration: line-through; }
+table.rows tr.total td { font-weight: 700; }
+table.rows td.num { white-space: nowrap; }
+table.rows .acts { display: flex; gap: 6px; flex-wrap: wrap; }
+table.rows button { font: inherit; font-size: .78rem; cursor: pointer; padding: 5px 10px; border-radius: 7px;
+  border: 1px solid var(--line-2); background: var(--surface); color: var(--ink-2); min-height: 32px; }
+table.rows button:hover { color: var(--ink); border-color: var(--ink-3); }
+table.rows button.danger:hover { color: var(--bad); border-color: var(--bad); }
+table.rows .chip.grey { margin-left: 6px; }
+
+/* On a phone every row becomes a card with its labels, so no number is cut
+   off and no button sits off the right edge. */
+@media (max-width: 720px) {
+  table.rows, table.rows tbody, table.rows tr, table.rows td { display: block; width: 100%; }
+  table.rows thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  table.rows tr { border: 1px solid var(--line); border-radius: var(--radius); margin: 0 0 10px; padding: 6px 10px; background: var(--surface); }
+  table.rows td { border: none; padding: 5px 0; display: grid; grid-template-columns: 9.5em 1fr; gap: 8px; text-align: left; }
+  table.rows td.num { text-align: left; white-space: normal; }
+  table.rows td::before { content: attr(data-label); font-size: .72rem; color: var(--ink-3); text-transform: uppercase; letter-spacing: .04em; padding-top: 2px; }
+  table.rows tr.flag td { background: transparent; }
+  table.rows .cellbody { min-width: 0; }
+  table.rows .chip { white-space: normal; max-width: 100%; }
+  table.rows tr.flag { border-left: 3px solid var(--bad); }
+}
+
+/* allowance sheets */
+.sheet { border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; margin: 14px 0;
+  border-top: 3px solid var(--tool); background: var(--surface); }
+.sheet h3 { margin: 0 0 4px; font-size: 1rem; }
+.sheet .where2 { font-size: .85rem; color: var(--ink-2); margin: 0 0 8px; }
+.sheet .notes { font-size: .82rem; color: var(--ink-3); margin: 0 0 10px; }
+
+.imp h4 { margin: 14px 0 4px; font-size: .9rem; }
+.imp ul { margin: 0; padding-left: 18px; font-size: .85rem; color: var(--ink-2); }
+
+.foot { font-size: .85rem; color: var(--ink-3); padding: 10px 0 40px; }
+
+.print-only { display: none; }
+@media print {
+  .print-only { display: block; font-size: .9rem; }
+  .tabs, .flash, .panel[hidden], #panel-report .btnrow, .hero .lede { display: none !important; }
+  .tablewrap { overflow: visible; }
+  table.rows tr.flag td { background: none; }
+  table.rows tr.flag td:first-child { border-left: 3px solid #000; }
+}

@@ -1,0 +1,11 @@
+# the built binary
+/matchmaterial-theoretical-vs-actual
+/matchmaterial-theoretical-vs-actual.exe
+# the site's records — never commit them
+*-data.json
+*-data.json.tmp-*
+*.csv
+!docs/*.csv
+.tmp/
+.DS_Store
+*.swp

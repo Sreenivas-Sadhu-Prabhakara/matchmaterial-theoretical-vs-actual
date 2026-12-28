@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>MatchMaterial · Theoretical vs actual consumption · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> MatchMaterial <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your site book is stored"></span>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Construction · India and the Philippines</p>
+    <h1>Theoretical vs actual consumption of cement, concrete and steel</h1>
+    <p class="lede">Put in what each slab, beam and column needed on paper, from the bar bending schedule, the BOQ and the mix design. Put in what the store actually issued to it, from the challans and issue slips. Every element, floor and material that took more than its allowance is flagged.</p>
+    <div class="who">
+      <span class="pill">Builders, PMCs, project owners</span>
+      <span class="pill reg">CPWD GCC 2023 Clause 38 preset (optional)</span>
+      <span class="pill">Runs on your machine</span>
+    </div>
+  </section>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="report" aria-pressed="true">Variance report</button>
+    <button type="button" data-tab="baselines" aria-pressed="false">Baselines</button>
+    <button type="button" data-tab="challans" aria-pressed="false">Challans &amp; issues</button>
+    <button type="button" data-tab="book" aria-pressed="false">Site book</button>
+    <button type="button" data-tab="settings" aria-pressed="false">Allowances &amp; settings</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── report ───────── -->
+  <section class="card panel" id="panel-report">
+    <h2>Variance report</h2>
+    <div id="report-blockers"></div>
+    <p class="print-only" id="print-head"></p>
+    <p class="hint">Element rows, by verdict:</p>
+    <div class="counts" id="report-counts"></div>
+    <div class="btnrow">
+      <a class="btn ghost" href="api/report.csv">Download the report (CSV)</a>
+      <button class="btn ghost" type="button" id="report-print">Print it</button>
+      <label class="check"><input type="checkbox" id="only-flagged"> Show only rows that need a look</label>
+    </div>
+
+    <h3 class="sub">By material, whole site</h3>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="Variance by material">
+      <table class="breakdown rows" id="t-materials">
+        <thead><tr><th>Material</th><th class="num">Theoretical</th><th class="num">Upper limit</th><th class="num">Issued</th><th class="num">Variance</th><th class="num">Received</th><th class="num">Store should hold</th><th>Verdict</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="materials-empty" hidden>Nothing recorded yet. Start under Baselines: add your elements and what each one needs, then enter the issues under Challans &amp; issues.</p>
+
+    <h3 class="sub">By floor</h3>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="Variance by floor">
+      <table class="breakdown rows" id="t-floors">
+        <thead><tr><th>Floor</th><th>Material</th><th class="num">Theoretical</th><th class="num">Upper limit</th><th class="num">Issued</th><th class="num">Variance</th><th>Verdict</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <h3 class="sub">By element</h3>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="Variance by element">
+      <table class="breakdown rows" id="t-lines">
+        <thead><tr><th>Element</th><th>Material</th><th class="num">Theoretical</th><th class="num">Limits</th><th class="num">Issued</th><th class="num">Variance</th><th>Verdict</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="note">How a row is judged. Upper limit = theoretical × (1 + wastage) × (1 + over). Lower limit = theoretical × (1 + wastage) × (1 − under), checked only on an element you have marked finished. Limits are rounded inward to 0.001 of a unit, and the comparison is exact. Issued means issues less returns. A row with no allowance set gets no verdict. A row with nothing issued is not called clean. This report shows what the book says. It cannot see material taken from the store without an issue slip: count the store and compare it with "store should hold".</p>
+  </section>
+
+  <!-- ───────── baselines ───────── -->
+  <section class="card panel" id="panel-baselines" hidden>
+    <h2>Elements and their theoretical quantities</h2>
+
+    <h3 class="sub">Add an element</h3>
+    <div class="row2">
+      <div class="field">
+        <label for="el-name">Element <span class="hint">slab, beam, column, footing</span></label>
+        <div class="inp"><input type="text" id="el-name" maxlength="120" placeholder="e.g. Slab S1"></div>
+      </div>
+      <div class="field">
+        <label for="el-floor">Floor or level</label>
+        <div class="inp"><input type="text" id="el-floor" maxlength="60" placeholder="e.g. 1st floor"></div>
+      </div>
+    </div>
+    <div class="btnrow"><button class="btn primary" type="button" id="el-add">Add element</button></div>
+    <div id="lookalikes"></div>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="Elements">
+      <table class="breakdown rows" id="t-elements">
+        <thead><tr><th>Floor</th><th>Element</th><th>Baselines</th><th>Finished?</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="hint">Mark an element finished once all its material is in. Only then is it checked for using less than designed.</p>
+
+    <h3 class="sub">Record a baseline</h3>
+    <div class="row2">
+      <div class="field">
+        <label for="th-element">Element</label>
+        <select id="th-element"></select>
+      </div>
+      <div class="field">
+        <label for="th-material">Material</label>
+        <select id="th-material"></select>
+      </div>
+    </div>
+    <p class="hint" id="th-current"></p>
+    <div class="row2">
+      <div class="field">
+        <label for="th-qty">Theoretical quantity <span class="hint">the design quantity, before wastage</span></label>
+        <div class="inp"><input type="text" id="th-qty" inputmode="decimal" autocomplete="off" placeholder="e.g. 1,250.5"></div>
+      </div>
+      <div class="field">
+        <label for="th-unit">Unit</label>
+        <select id="th-unit"></select>
+      </div>
+    </div>
+    <div class="field">
+      <label for="th-basis">Where the figure comes from</label>
+      <div class="inp"><input type="text" id="th-basis" maxlength="300" placeholder="e.g. BBS rev B, drawing S-201"></div>
+    </div>
+    <div class="field" id="th-reason-field" hidden>
+      <label for="th-reason">Why it is changing <span class="hint">this replaces the baseline in force</span></label>
+      <div class="inp"><input type="text" id="th-reason" maxlength="300" placeholder="e.g. drawing revised, extra bars at opening"></div>
+    </div>
+    <div class="btnrow"><button class="btn primary" type="button" id="th-save">Save baseline</button></div>
+
+    <h3 class="sub">Work out the cement from the mix design</h3>
+    <p class="hint">For site-mixed concrete: the element's concrete baseline × the cement content of the mix, in kg per cubic metre. Do not use this for ready-mixed concrete: its cement arrives inside the concrete.</p>
+    <div class="row2">
+      <div class="field">
+        <label for="dc-element">Element</label>
+        <select id="dc-element"></select>
+      </div>
+      <div class="field">
+        <label for="dc-kg">Cement content, kg per m³</label>
+        <div class="inp"><input type="text" id="dc-kg" inputmode="decimal" autocomplete="off" placeholder="from your mix design report"></div>
+      </div>
+    </div>
+    <p class="hint" id="dc-preview"></p>
+    <div class="field">
+      <label for="dc-basis">Mix design</label>
+      <div class="inp"><input type="text" id="dc-basis" maxlength="200" placeholder="e.g. M20 site-mixed, mix design report of 3 Nov"></div>
+    </div>
+    <div class="field" id="dc-reason-field" hidden>
+      <label for="dc-reason">Why the cement baseline is changing</label>
+      <div class="inp"><input type="text" id="dc-reason" maxlength="300"></div>
+    </div>
+    <div class="btnrow"><button class="btn primary" type="button" id="dc-save">Work it out and save</button></div>
+
+    <h3 class="sub">Import baselines from a file</h3>
+    <p class="hint">A CSV with a first row naming the columns <code>element, floor, material, dia_mm, quantity, unit</code> and, if you like, <code>basis</code>. Material is cement, concrete or steel; steel needs its bar diameter in <code>dia_mm</code>. Units: kg or bag for cement, m3 for concrete, kg or t for steel. Several rows for the same element and material are added together, as in a BBS with many bar marks. The total then replaces that baseline, so importing the same file twice changes nothing. This layout is this tool's own, not any published format. Other columns are ignored and listed.</p>
+    <div class="row2">
+      <div class="field">
+        <label for="im-file">File</label>
+        <div class="inp"><input type="file" id="im-file" accept=".csv,text/csv"></div>
+      </div>
+      <div class="field">
+        <label for="im-basis">What this file is</label>
+        <div class="inp"><input type="text" id="im-basis" maxlength="200" placeholder="e.g. BBS rev C, drawings S-201 to S-205"></div>
+      </div>
+    </div>
+    <div class="btnrow">
+      <button class="btn ghost" type="button" id="im-preview">Check the file</button>
+      <button class="btn primary" type="button" id="im-apply" disabled>Import it</button>
+    </div>
+    <div id="im-result"></div>
+  </section>
+
+  <!-- ───────── challans ───────── -->
+  <section class="card panel" id="panel-challans" hidden>
+    <h2>Enter a challan, an issue or a return</h2>
+    <div class="note" id="en-correcting" hidden></div>
+    <div class="row2">
+      <div class="field">
+        <label for="en-kind">What happened</label>
+        <select id="en-kind">
+          <option value="issue">Issued from the store to an element</option>
+          <option value="receipt">Received at site on a supplier's challan</option>
+          <option value="return">Returned to the store from an element</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="en-date">Date on the challan or slip</label>
+        <div class="inp"><input type="date" id="en-date"></div>
+      </div>
+    </div>
+    <div class="field" id="en-element-field">
+      <label for="en-element">Element</label>
+      <select id="en-element"></select>
+    </div>
+    <div class="row3">
+      <div class="field">
+        <label for="en-material">Material</label>
+        <select id="en-material"></select>
+      </div>
+      <div class="field">
+        <label for="en-qty">Quantity</label>
+        <div class="inp"><input type="text" id="en-qty" inputmode="decimal" autocomplete="off" placeholder="e.g. 42"></div>
+      </div>
+      <div class="field">
+        <label for="en-unit">Unit</label>
+        <select id="en-unit"></select>
+      </div>
+    </div>
+    <p class="hint" id="en-unit-note"></p>
+    <div class="row2">
+      <div class="field">
+        <label for="en-ref" id="en-ref-label">Issue slip number</label>
+        <div class="inp"><input type="text" id="en-ref" maxlength="100"></div>
+      </div>
+      <div class="field">
+        <label for="en-party" id="en-party-label">Taken by</label>
+        <div class="inp"><input type="text" id="en-party" maxlength="100"></div>
+      </div>
+    </div>
+    <div class="field" id="en-reason-field" hidden>
+      <label for="en-reason">Why it is being corrected</label>
+      <div class="inp"><input type="text" id="en-reason" maxlength="300"></div>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="en-save">Save entry</button>
+      <button class="btn ghost" type="button" id="en-cancel-correct" hidden>Stop correcting</button>
+    </div>
+    <p class="hint">Entries cannot be edited or deleted. A mistake is put right with Correct or Cancel on the Site book tab: a new entry replaces the old one, and both stay in the book.</p>
+  </section>
+
+  <!-- ───────── book ───────── -->
+  <section class="card panel" id="panel-book" hidden>
+    <h2>Site book, every entry ever made</h2>
+    <div class="btnrow">
+      <a class="btn ghost" href="api/book.csv">Download the book (CSV)</a>
+    </div>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="Site book">
+      <table class="breakdown rows" id="t-book">
+        <thead><tr><th class="num">#</th><th>Kind</th><th>Date</th><th>Element</th><th>Material</th><th class="num">Quantity</th><th>Details</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="book-empty" hidden>The book is empty.</p>
+    <p class="note">"Recorded" is when the entry was typed in. "Date" is the date on the paper, as you entered it. The book is append-only within this tool. The data file itself is plain JSON, and anyone who can open it can change it. This tool does not detect that.</p>
+  </section>
+
+  <!-- ───────── settings ───────── -->
+  <section class="card panel" id="panel-settings" hidden>
+    <h2>Allowances</h2>
+    <p class="hint">No allowance is built in. Until you set one for a material, its rows get no verdict at all. Every change is kept in the site book with the figures it replaced.</p>
+    <div class="row2">
+      <div class="field">
+        <label for="pr-select">Published figures to start from <span class="hint">optional</span></label>
+        <select id="pr-select"></select>
+      </div>
+      <div class="field">
+        <span class="label-sp" aria-hidden="true">&nbsp;</span>
+        <button class="btn ghost" type="button" id="pr-fill">Fill the forms below</button>
+      </div>
+    </div>
+    <div class="note" id="pr-note" hidden></div>
+    <div id="allowances"></div>
+
+    <h2 class="gap">Project</h2>
+    <div class="row2">
+      <div class="field">
+        <label for="pj-name">Project or site name</label>
+        <div class="inp"><input type="text" id="pj-name" maxlength="200"></div>
+      </div>
+      <div class="field">
+        <label for="pj-bag">Mass of one cement bag, kg <span class="hint">as printed on your bags</span></label>
+        <div class="inp"><input type="text" id="pj-bag" inputmode="decimal" autocomplete="off" placeholder="check your bag"></div>
+      </div>
+    </div>
+    <p class="hint">Bag sizes differ by country and brand, so this tool assumes none. Cement typed in bags is turned into kg when it is saved, using the bag mass at that moment. Changing the bag mass later does not change entries already made.</p>
+    <div class="btnrow"><button class="btn primary" type="button" id="pj-save">Save project</button></div>
+    <p class="hint" id="data-path"></p>
+  </section>
+
+  <footer class="foot">
+    <p>MatchMaterial is part of <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">Open MSME</a>. Free and open source (MIT). Your records stay in one file on this computer. Nothing is sent anywhere.</p>
+  </footer>
+</main>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

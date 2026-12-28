@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>MatchMaterial · Theoretical vs actual consumption · Open MSME</title>
+<meta name="description" content="A free, single-binary tool that compares the cement, concrete and steel each slab, beam and column needed (from the BBS, BOQ and mix design) with what the site store actually issued to it, and flags every element, floor and material outside the allowance you set.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> MatchMaterial <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Construction · India and the Philippines</p>
+    <h1>Did the slab take the cement and steel it should have?</h1>
+    <p class="lede">Cement and steel are the biggest spend on a site, and they leak the most. MatchMaterial puts what each element needed on paper beside what the store actually issued to it. Every element, floor and material that took more than you allow is flagged, and so is every finished element that took less.</p>
+    <div class="who">
+      <span class="pill">Builders, PMCs, project owners</span>
+      <span class="pill reg">CPWD GCC 2023 Clause 38 preset (optional)</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <p>You record two things for each structural element (a slab, beam, column or footing) on each floor.</p>
+    <ul>
+      <li><strong>The theoretical quantity.</strong> Steel comes from the bar bending schedule, diameter by diameter. Concrete comes from the BOQ. For site-mixed concrete, the cement is worked out from the concrete volume and the cement content of the mix design. You can type these in or import them from a CSV file.</li>
+      <li><strong>What actually went in.</strong> These are the issues from the site store to that element and any returns from it, taken from the issue slips. Supplier challans are recorded as receipts.</li>
+    </ul>
+    <p>The tool then compares the two at three levels: each element, each floor, and each material across the whole site. Everything is recomputed from the book every time. No total is stored.</p>
+
+    <div class="featgrid">
+      <div class="feat">
+        <h3>Over the limit</h3>
+        <p>More was issued than theoretical × (1 + wastage) × (1 + allowed over). This is judged as soon as it happens, even while the element is still being built.</p>
+      </div>
+      <div class="feat">
+        <h3>Less than expected</h3>
+        <p>An element you have marked finished took less than theoretical × (1 + wastage) × (1 − allowed under). Either less was placed than designed, or an issue was never written down. Both need a look.</p>
+      </div>
+      <div class="feat">
+        <h3>Issued with no baseline</h3>
+        <p>Material went to an element that has no design quantity for it. Nothing says how much was needed, so the row is flagged instead of being left out.</p>
+      </div>
+      <div class="feat">
+        <h3>Unallocated and store balance</h3>
+        <p>Issues to "general site use" count in the material total. Receipts less issues is what the store should hold. If more was issued than received, a challan is missing.</p>
+      </div>
+      <div class="feat">
+        <h3>Nothing is ever edited</h3>
+        <p>A wrong entry is corrected or cancelled by a new entry that names it. The original stays in the book, marked as replaced, with the reason.</p>
+      </div>
+      <div class="feat">
+        <h3>No allowance, no verdict</h3>
+        <p>No wastage figure is built in. Until you set one for a material, its rows show "no verdict". Every change of allowance is kept with the figures it replaced.</p>
+      </div>
+    </div>
+
+    <h2>A worked example (made up)</h2>
+    <p>These numbers are invented to show the arithmetic. Do not copy them. Allowances were loaded from the CPWD preset for works over Rs 25 lakh: steel has 3% cutting wastage then 2% either way, and cement has 2% either way. Concrete uses the operator's own 2.5% over and 1% under.</p>
+    <ul>
+      <li><strong>Slab S1, 1st floor, cement:</strong> theoretical 5,760.000 kg, limits 5,644.800 to 5,875.200 kg, issued 6,000.000 kg. <em>Over by 124.800 kg.</em></li>
+      <li><strong>Slab S1, 1st floor, steel 10 mm:</strong> theoretical 1,420.500 kg, limits 1,433.853 to 1,492.377 kg, issued 1,530.000 kg. <em>Over by 37.623 kg.</em></li>
+      <li><strong>Slab S1, 1st floor, steel 12 mm:</strong> theoretical 980.000 kg, limits 989.212 to 1,029.588 kg, issued 1,010.000 kg. <em>Under the limit so far</em> (the slab is not marked finished).</li>
+      <li><strong>Beam B1, 1st floor, finished, steel 16 mm:</strong> theoretical 410.000 kg, limits 413.854 to 430.746 kg, issued 400.000 kg. <em>13.854 kg less than expected.</em></li>
+    </ul>
+    <p>Working the 10 mm row by hand: 1,420.5 × 1.03 = 1,463.115 kg theoretical including cutting wastage. The upper limit is 1,463.115 × 1.02 = 1,492.3773, rounded down to the gram: 1,492.377 kg. So 1,530 kg is 37.623 kg over. The cement baseline is 18 m³ of site-mixed M20 at 320 kg/m³ = 5,760 kg, with an upper limit of 5,760 × 1.02 = 5,875.2 kg. Another 500 kg of cement was issued to no element, and the site total shows it. Across all steel diameters the issues total 2,940 kg against a limit of 2,952.711 kg, which reads "under the limit". The tool says beside that subtotal that it hides two flagged rows, one over and one under, because an excess of one diameter does not cancel a shortfall of another.</p>
+
+    <h2>The rules it uses</h2>
+    <p>No law fixes the wastage on a private site. The allowance is what your contract or your own judgement says, and the tool asks you for it. One published set of figures is offered as a starting point. You load it into the forms and save it yourself.</p>
+    <p><strong>CPWD General Conditions of Contract 2023 (Construction Works), Clause 38 and Schedule F.</strong> Clause 38(i)(b) takes the theoretical quantity of steel reinforcement as the quantity required by design, including authorised laps and chairs, plus 3% wastage for cutting into pieces, compared diameter by diameter. Schedule F permits a variation on theoretical quantities of 3% plus or minus for cement on works put to tender at not more than Rs 25 lakh, and 2% plus or minus above that. Steel is allowed 2% plus or minus for each diameter, and all other materials nil. These figures bind only works let on CPWD's form of contract. Clause 38(i)(a) takes cement from the Delhi Schedule of Rates constants. This tool does not carry those constants: you enter the cement content of your own mix design. The Philippine market has no preset in this tool.</p>
+
+    <h2>Install and run</h2>
+    <pre tabindex="0"><code>go build
+./matchmaterial-theoretical-vs-actual -addr 127.0.0.1:8080 -data ./matchmaterial-theoretical-vs-actual-data.json</code></pre>
+    <p>Then open the address it prints. You need Go 1.25 or later. It uses the standard library only and makes no network connection. Everything is kept in the one JSON file you name, readable only by your own user account.</p>
+
+    <h2>What it does not do</h2>
+    <ul>
+      <li>It does not calculate bar weights or mix proportions. Use <a href="https://sreenivas-sadhu-prabhakara.github.io/rebarcalc-bbs-steel-weight/">RebarCalc</a> for the BBS and <a href="https://sreenivas-sadhu-prabhakara.github.io/mixmate-concrete-mortar-calculator/">MixMate</a> for the mix, then bring their figures here.</li>
+      <li>It does not match supplier challans against purchase orders or invoices. <a href="https://sreenivas-sadhu-prabhakara.github.io/gatereco-delivery-challan-reconciliation/">GateReco</a> does that.</li>
+      <li>It cannot see material that left the store without an issue slip. Count the store and compare it with "store should hold".</li>
+      <li>It covers cement, concrete and steel only: no sand, aggregate, bricks or blocks.</li>
+      <li>The site book is append-only inside the tool, but the data file is plain JSON. Anyone who can open the file can change it, and the tool does not detect that.</li>
+    </ul>
+
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>
