@@ -131,3 +131,27 @@ func TestEmptyBookReportsNothingAsClean(t *testing.T) {
 		}
 	}
 }
+
+// More returned from general use than was ever issued to it is impossible: it
+// must flag the site total, not pull an over-issued site back to "within".
+func TestUnallocatedReturnsBeyondIssuesAreFlagged(t *testing.T) {
+	s := newSite(t)
+	s.allow(Cement, 0, 300, 300)
+	id := s.element("GF", "Slab S1")
+	s.add(Entry{Kind: KindTheory, Element: id, Material: "cement", Qty: 1_000_000})
+	s.add(Entry{Kind: KindIssue, Element: id, Material: "cement", Qty: 1_100_000}) // over at the element
+	s.add(Entry{Kind: KindIssue, Material: "cement", Qty: 50_000})
+	s.add(Entry{Kind: KindReturn, Material: "cement", Qty: 150_000}) // 100 kg more back than went out
+	el, _ := s.b.Element(id)
+	el.Complete = true
+	if _, err := s.b.PutElement(el); err != nil {
+		t.Fatal(err)
+	}
+	m := Build(s.b).Materials[0]
+	if m.Issued != 1_000_000 || m.Status != Negative || !m.Status.Flagged() || !strings.Contains(m.Why, "100.000 kg") {
+		t.Fatalf("site total reads %s: %s", m.Status, m.Why)
+	}
+	if notes := strings.Join(m.Notes, " "); strings.Contains(notes, "-100.000 kg was issued") {
+		t.Errorf("notes %q", notes)
+	}
+}

@@ -307,7 +307,10 @@ func Build(b *Book) Report {
 }
 
 func annotate(m *MaterialLine, info MaterialInfo) {
-	if m.Unallocated != 0 {
+	if m.Unallocated < 0 { // more back from general use than ever went to it: a misbooked return, or an invented one
+		m.Status, m.Why = Negative, fmt.Sprintf("Returns booked to no element exceed issues to no element by %s %s: a return from an element was booked to no element, or an issue is missing.", -m.Unallocated, info.Unit)
+	}
+	if m.Unallocated > 0 {
 		m.Notes = append(m.Notes, fmt.Sprintf("%s %s was issued to no element. It is counted in this total but no element row shows it.", m.Unallocated, info.Unit))
 	}
 	if m.Store < 0 {

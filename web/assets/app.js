@@ -426,6 +426,8 @@
   });
 
   function stopCorrecting() {
+    // the corrected entry's old date must not ride along into the next new entry
+    if (correcting && state) byId("en-date").value = state.today;
     correcting = null;
     byId("en-correcting").hidden = true;
     byId("en-reason-field").hidden = true;

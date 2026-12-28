@@ -103,6 +103,9 @@ table.rows .chip.grey { margin-left: 6px; }
   .print-only { display: block; font-size: .9rem; }
   .tabs, .flash, .panel[hidden], #panel-report .btnrow, .hero .lede { display: none !important; }
   .tablewrap { overflow: visible; }
+  /* every column must fit the paper: a verdict cut at the page edge printed "issued is 7" for 70.000 kg over */
+  table.rows { font-size: .72rem; }
+  table.rows td.num { white-space: normal; }
   table.rows tr.flag td { background: none; }
   table.rows tr.flag td:first-child { border-left: 3px solid #000; }
 }
